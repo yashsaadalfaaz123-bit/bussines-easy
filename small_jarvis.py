@@ -22,8 +22,10 @@ from dotenv import load_dotenv
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 groq_client = Groq(api_key=GROQ_API_KEY)
+CHAT_API_KEY=os.getenv("CHAT_API_KEY")
+chat_model= Groq(api_key=CHAT_API_KEY)
 
-# File ke sabse upar yahan apni key rakh de
+# File ke sabse upar yahan apni key rakh d(e
 # File ke sabse upar yahan apni key rakh de
 # GitHub safe configuration: Environment variable se key uthayega
 import google.generativeai as genai
@@ -106,32 +108,12 @@ def chat(prompt):
                 "Based on the above history, answer the user's latest question naturally and smartly in Hinglish/English.\n"
                 f"User's latest question: {prompt}"
             )
- except Exception as n:
-        print(n)
-        final_prompt = prompt
- 
- url="http://localhost:11434/api/generate"
- 
-
-  
- payload={
-     "model":"llama3:latest",
-     
-     "prompt":final_prompt,
-     "stream":False
- }
-
- response=requests.post(url,json=payload)
-
- if response.status_code==200:
-  result = response.json().get("response")
-  print("AI:",result)
-  asyncio.run(speak(result))
- else:
-  
-   print( "kuch gadbad ha",response.status_code )
-
-
+ response=chat_model.chat.completions.create(model="openai/gpt-oss-20b",
+                                              messages=[{"role":"user","content":final_prompt}]
+                                              )
+ result=response.choices[0].message.content
+ print("AI",result)
+ asyncio.run(speak(result))
 def weather(city):
  
  weather_res = requests.get(f"https://wttr.in/{city}?format=3")
@@ -511,6 +493,7 @@ def self_safty():
    if hour_time==23 or hour_time==1 or hour_time==2 or hour_time==3: 
      print("sir ab app  ko so jana chiya")
      asyncio.run(speak("sir ab app ko so jana chiya "))
+     
 
    
 self_safty()
